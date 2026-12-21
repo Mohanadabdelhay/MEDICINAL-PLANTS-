@@ -450,3 +450,4 @@ table.t{font-size:13.5px}table.t:not(:has(td:nth-child(4))) td{min-width:92px}
 .bjump a.on{background:#fff;color:var(--navy);border-color:#fff}
 .bsec{scroll-margin-top:120px}
 .hero .kick .kslide{display:inline-block;margin-inline-start:8px;color:#fff;background:rgba(255,255,255,.12);border-radius:99px;padding:0 8px;font-weight:600;letter-spacing:0}
+.foot .ver{display:block;font-size:10.5px;color:var(--dim);margin-top:2px;font-weight:500}
