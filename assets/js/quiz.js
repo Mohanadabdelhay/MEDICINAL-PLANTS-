@@ -59,12 +59,14 @@
     const seg = (k, arr) => `<div class="seg" data-f="${k}">${arr.map(([v, t, n]) => `<button class="sg" data-v="${v}">${t}${n !== undefined ? `<span>${n}</span>` : ''}</button>`).join('')}</div>`;
     const bar = (a, b) => `<div class="pbar"><i style="width:${b ? Math.round(100 * a / b) : 0}%"></i></div>`;
     let h = `<div id="bhome"><div id="bdash"></div><div class="bidx">${DOCS.map(([d, ar]) => { const ls = LECS.filter(l => l.doc === d); const n = ls.reduce((s, l) => s + (byLec[l.id] || []).length, 0);
-      return `<div class="bdoc"><div class="bdoc-h"><b>${ar}</b><span>${ls.length} ملفات · ${n} سؤال</span></div><div class="bgrid">${ls.map(l => `<a class="bl${d === 'Y' ? ' m' : ''}" href="#${l.id}" data-tile="${l.id}"><b dir="ltr">${l.n}</b><span class="tn"></span><i class="tb"><u></u></i></a>`).join('')}</div></div>`; }).join('')}</div><button class="btn ball" data-go="all">اعرض كل الأسئلة مرة واحدة</button></div>
+      return `<div class="bdoc"><div class="bdoc-h"><b>${ar}</b><span>${ls.length} ملفات · ${n} سؤال</span></div><div class="bgrid">${ls.map(l => `<a class="bl${d === 'Y' ? ' m' : ''}" href="#${l.id}" data-tile="${l.id}"><b dir="ltr">${l.n}</b><span class="tn"></span><i class="tb"><u></u></i></a>`).join('')}</div></div>`; }).join('')}</div></div>
       <div class="bback" id="bbk"><button class="bhomeb" data-go="" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>قائمة المحاضرات</button><span id="bbt"></span></div>`;
     h += `<div class="bfil"><div class="bfil-t">اعرض</div>
       ${seg('s', [['all', 'كل الأسئلة'], ['new', 'لسه ما اتحلّتش'], ['bad', 'اللي غلطت فيها'], ['ok', 'اللي جبتها صح']])}
       ${seg('t', [['all', 'كل الأنواع', QS.length]].concat(TY.map(([v, t]) => [v, t, QS.filter(q => q.t === v).length])))}
       ${seg('src', [['all', 'كل المصادر', QS.length], ['doc', 'أسئلة السلايدات', QS.filter(q => q.src === 'doc').length], ['ai', 'مولّدة بنفس النمط', QS.filter(q => q.src === 'ai').length]])}</div>`;
+    const short = l => (l.doc === 'Y' ? 'يونس ' : 'الخلية ') + String(l.n).replace(/\s*&\s*/, '&');
+    h += `<nav class="bjump" id="bj"><span class="bj-t">روح لمحاضرة</span>${LECS.map(l => `<a href="#${l.id}" data-j="${l.id}" class="${l.doc === 'Y' ? 'y' : ''}" dir="rtl">${short(l)}</a>`).join('')}</nav>`;
     h += `<p class="bcount" id="bn"></p><div class="bempty hide" id="be">مفيش أسئلة بالاختيار ده. غيّر الفلتر من فوق.</div>`;
     DOCS.forEach(([d, ar, en]) => {
       h += `<div class="bband${d === 'Y' ? ' m' : ''}" data-band="${d}"><small>${en}</small><b>${ar}</b></div>`;
@@ -74,7 +76,7 @@
           <div class="bprog" data-p="${l.id}"></div>`;
         TY.forEach(([t, tar, ten]) => { const g = qs.filter(q => q.t === t).sort((x, y) => (x.src === 'doc' ? 0 : 1) - (y.src === 'doc' ? 0 : 1)); if (!g.length) return;
           h += `<div class="bgrp" data-t="${t}"><div class="bgrp-h"><b>${tar}</b><span class="en">${ten}</span><em>${g.length}</em></div><div class="bq" data-ids="${g.map(q => q.id).join(',')}"></div></div>`; });
-        h += `<div class="bfoot"><a class="btn" href="${l.slug}.html">اشرح المحاضرة</a><button class="btn bnext" data-next="${l.id}">السؤال اللي عليه الدور</button><button class="btn" data-go="" type="button">قائمة المحاضرات</button></div><div class="bpn" data-pn="${l.id}"></div><div class="breset"><button data-reset="${l.id}">امسح إجاباتي في المحاضرة دي وابدأ من جديد</button></div></section>`;
+        h += `<div class="bfoot"><a class="btn" href="${l.slug}.html">اشرح المحاضرة</a><button class="btn bnext" data-next="${l.id}">السؤال اللي عليه الدور</button><button class="btn" data-go="" type="button">فوق للفهرس</button></div><div class="bpn" data-pn="${l.id}"></div><div class="breset"><button data-reset="${l.id}">امسح إجاباتي في المحاضرة دي وابدأ من جديد</button></div></section>`;
       });
     });
     bank.innerHTML = '<span id="top"></span>' + h;
@@ -117,7 +119,7 @@
     bank.addEventListener('click', e => {
       const c = e.target.closest('.sg'); if (c) { st[c.parentNode.dataset.f] = c.dataset.v; bank.querySelectorAll('.q.stay').forEach(x => x.classList.remove('stay')); apply(); }
       const n = e.target.closest('[data-next]'); if (n) { if (location.hash.slice(1) !== n.dataset.next) { location.hash = n.dataset.next; setTimeout(() => goNext(n.dataset.next), 30); } else goNext(n.dataset.next); }
-      const m = e.target.closest('[data-mode]'); if (m) { st.s = m.dataset.mode; if (location.hash !== '#all') location.hash = 'all'; else apply(); }
+      const m = e.target.closest('[data-mode]'); if (m) { st.s = m.dataset.mode; apply(); document.getElementById('bn').scrollIntoView({ block: 'center' }); }
       const r = e.target.closest('[data-reset]'); if (r) {
         if (r.dataset.sure !== '1') { r.dataset.sure = '1'; r.textContent = 'متأكد؟ دوس تاني عشان تمسح'; setTimeout(() => { r.dataset.sure = ''; r.textContent = 'امسح إجاباتي في المحاضرة دي وابدأ من جديد'; }, 4000); return; }
         (byLec[r.dataset.reset] || []).forEach(q => delete QA[q.id]); ST.save(); location.hash = r.dataset.reset; location.reload();
@@ -139,18 +141,22 @@
     refresh(); apply();
     document.documentElement.style.scrollBehavior = 'auto';
     const ORD = LECS.map(l => l.id);
+    const jumpTo = id => { const sec = document.getElementById(id); if (!sec) return; const bj = document.getElementById('bj'); const y = sec.getBoundingClientRect().top + window.scrollY - 62 - (bj ? bj.offsetHeight : 0) - 6; window.scrollTo({ top: y, behavior: 'instant' }); };
     const route = () => {
-      const hh = location.hash.slice(1);
-      view = byLec[hh] ? 'lec' : hh === 'all' ? 'all' : 'home'; cur = view === 'lec' ? hh : null;
-      bank.classList.toggle('v-home', view === 'home'); bank.classList.toggle('v-lec', view === 'lec'); bank.classList.toggle('v-all', view === 'all');
-      const l = cur && L[cur];
-      document.getElementById('bbt').innerHTML = view === 'lec' ? `${DOCN[l.doc]} · محاضرة <bdi dir="ltr">${l.n}</bdi>` : view === 'all' ? 'كل الأسئلة' : '';
+      const hh = location.hash.slice(1); view = 'all'; cur = null;
+      bank.classList.remove('v-home', 'v-lec'); bank.classList.add('v-all');
       bank.querySelectorAll('.bpn').forEach(p => { const i = ORD.indexOf(p.dataset.pn), pv = ORD[i - 1], nx = ORD[i + 1];
-        p.innerHTML = view === 'lec' ? `${nx ? `<a class="btn" href="#${nx}">أسئلة المحاضرة اللي بعدها</a>` : ''}${pv ? `<a class="btn" href="#${pv}">اللي قبلها</a>` : ''}` : ''; });
-      apply(); window.scrollTo({ top: 0, behavior: 'instant' });
+        p.innerHTML = `${nx ? `<a class="btn" href="#${nx}">أسئلة المحاضرة اللي بعدها</a>` : ''}${pv ? `<a class="btn" href="#${pv}">اللي قبلها</a>` : ''}`; });
+      apply(); if (byLec[hh]) setTimeout(() => jumpTo(hh), 0);
     };
+    // highlight the lecture you are reading in the jump bar
+    const spy = () => { const bj = document.getElementById('bj'); if (!bj) return; const lim = 62 + bj.offsetHeight + 20; let on = null;
+      bank.querySelectorAll('.bsec:not(.dim)').forEach(sec => { if (sec.getBoundingClientRect().top <= lim) on = sec.dataset.lec; });
+      bj.querySelectorAll('[data-j]').forEach(a => { const y = a.dataset.j === on; if (y !== a.classList.contains('on')) { a.classList.toggle('on', y); if (y) a.scrollIntoView({ block: 'nearest', inline: 'center' }); } }); };
+    window.addEventListener('scroll', () => { clearTimeout(spy.t); spy.t = setTimeout(spy, 60); }, { passive: true });
     window.addEventListener('hashchange', route);
-    bank.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (!g) return; e.preventDefault(); if (g.dataset.go === '') { history.pushState(null, '', location.pathname); route(); } else location.hash = g.dataset.go; });
+    bank.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (!g) return; e.preventDefault(); if (g.dataset.go === '') { history.pushState(null, '', location.pathname); window.scrollTo({ top: 0, behavior: 'instant' }); } else location.hash = g.dataset.go; });
+    bank.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a || !byLec[a.getAttribute('href').slice(1)]) return; e.preventDefault(); const id = a.getAttribute('href').slice(1); history.replaceState(null, '', '#' + id); jumpTo(id); });
     route();
   }
 
@@ -280,6 +286,7 @@
       window.scrollTo({ top: 0, behavior: 'instant' });
     };
     // practice one written type, one question at a time
+    const toQ = el => { if (!el) return; const y = el.getBoundingClientRect().top + window.scrollY - 62 - 70; window.scrollTo({ top: Math.max(0, y), behavior: 'instant' }); };
     const practice = k0 => { xn(0);
       const scope = document.getElementById('es').value; const wp = wpool(scope);
       const TY = TYPES.filter(([k]) => k !== 'mcq' && (k === 'lab' || wp.some(x => x.k === k)));
@@ -292,18 +299,18 @@
         const ob = document.getElementById('ob');
         if (k === 'lab') { const ps = PICS.filter(p => inScope(p.lec, scope)); const labs = wp.filter(x => x.k === 'lab'); const all = ps.map(p => ({ p })).concat(labs);
           const it = all.filter(x => x !== last)[Math.floor(Math.random() * Math.max(1, all.length - 1))] || all[0]; last = it; ob.innerHTML = '';
-          if (it.p) { ob.appendChild(picCard(it.p, 0, { on: v => { seen++; good += v; document.getElementById('op').textContent = `${good} / ${seen}`; } })); ob.insertAdjacentHTML('beforeend', '<button class="btn pri" id="onx" style="width:100%">السؤال اللي بعده</button>'); document.getElementById('onx').onclick = () => { next(); window.scrollTo({ top: 0, behavior: 'instant' }); }; return; }
+          if (it.p) { ob.appendChild(picCard(it.p, 0, { on: v => { seen++; good += v; document.getElementById('op').textContent = `${good} / ${seen}`; } })); ob.insertAdjacentHTML('beforeend', '<button class="btn pri" id="onx" style="width:100%">السؤال اللي بعده</button>'); document.getElementById('onx').onclick = () => { next(); toQ(document.getElementById('ob')); }; return; }
           ob.innerHTML = wq(it, 0, false); return; }
         const cand = wp.filter(x => x.k === k && x !== last); const it = cand[Math.floor(Math.random() * cand.length)] || wp.find(x => x.k === k); last = it;
         ob.innerHTML = wq(it, 0, false);
       };
       ex.onclick = e => {
         const c = e.target.closest('#oc .sg'); if (c) { k = c.dataset.v; ex.querySelectorAll('#oc .sg').forEach(x => x.classList.toggle('on', x === c)); next(); }
-        if (e.target.closest('.wshow')) e.target.closest('.wq').classList.add('open');
-        const r = e.target.closest('[data-r]'); if (r) { seen++; good += +r.dataset.r; document.getElementById('op').textContent = `${good % 1 ? good.toFixed(1) : good} / ${seen}`; next(); window.scrollTo({ top: 0, behavior: 'instant' }); }
+        if (e.target.closest('.wshow')) { const w = e.target.closest('.wq'); w.classList.add('open'); w.querySelector('.wm').scrollIntoView({ block: 'nearest' }); }
+        const r = e.target.closest('[data-r]'); if (r) { seen++; good += +r.dataset.r; document.getElementById('op').textContent = `${good % 1 ? good.toFixed(1) : good} / ${seen}`; next(); toQ(document.getElementById('ob')); }
         if (e.target.closest('#ox') || e.target.closest('#ox2')) { ex.onclick = null; setup(); }
       };
-      next(); window.scrollTo({ top: 0, behavior: 'instant' });
+      next(); toQ(ex.querySelector('.exbar'));
     };
     const start = m => { xn(0);
       const scope = document.getElementById('es').value, onlyDoc = document.getElementById('ed').checked;

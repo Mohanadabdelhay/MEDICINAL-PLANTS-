@@ -439,3 +439,13 @@ table.t{font-size:13.5px}table.t:not(:has(td:nth-child(4))) td{min-width:92px}
 .qst.pk{display:inline-flex;align-items:center;gap:4px;background:var(--accs);color:var(--acc)}
 .hero .mp{color:#ff8a80;white-space:nowrap}
 .hero .mp2{color:#ff8a80}
+/* bank: everything visible + sticky lecture jump bar */
+#bank.v-all #bhome{display:block}
+#bank #bbk{display:none}
+.bjump{position:sticky;top:62px;z-index:6;display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;background:var(--navy);border-radius:var(--r);padding:8px 10px;margin:12px 0 8px;box-shadow:var(--sh)}
+.bjump::-webkit-scrollbar{display:none}
+.bjump .bj-t{flex:none;color:#a9c1dc;font-size:12px;font-weight:700;margin-inline-end:2px}
+.bjump a{flex:none;font-size:13px;font-weight:700;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:99px;padding:5px 12px;white-space:nowrap}
+.bjump a.y{background:rgba(29,95,168,.35)}
+.bjump a.on{background:#fff;color:var(--navy);border-color:#fff}
+.bsec{scroll-margin-top:120px}
