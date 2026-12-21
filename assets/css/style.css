@@ -474,3 +474,4 @@ table.t{min-width:0}
 table.t:not(:has(td:nth-child(4))) td{min-width:0}
 table.t td,table.t th{overflow-wrap:anywhere}
 .hook .hl{padding:2px 0}.hook .hl+.hl{border-top:1px dashed #ecd9a3;margin-top:3px;padding-top:5px}
+.qtt .qa{direction:rtl;text-align:right;unicode-bidi:isolate}
