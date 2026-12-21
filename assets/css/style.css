@@ -451,3 +451,8 @@ table.t{font-size:13.5px}table.t:not(:has(td:nth-child(4))) td{min-width:92px}
 .bsec{scroll-margin-top:120px}
 .hero .kick .kslide{display:inline-block;margin-inline-start:8px;color:#fff;background:rgba(255,255,255,.12);border-radius:99px;padding:0 8px;font-weight:600;letter-spacing:0}
 .foot .ver{display:block;font-size:10.5px;color:var(--dim);margin-top:2px;font-weight:500}
+.kv{display:grid;gap:8px;margin-top:10px}
+.kv-r{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.kv-k{display:block;direction:ltr;text-align:left;font-size:15px;color:var(--navy);font-weight:700;margin-bottom:3px}
+.kv-v{font-size:15px;line-height:1.75}
+.enl{display:block;direction:ltr;text-align:left;margin:5px 0;padding-left:10px;border-left:3px solid var(--line2);font-weight:600;unicode-bidi:isolate}
