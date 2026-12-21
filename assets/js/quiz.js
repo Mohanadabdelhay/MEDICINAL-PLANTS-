@@ -65,7 +65,7 @@
       ${seg('s', [['all', 'كل الأسئلة'], ['new', 'لسه ما اتحلّتش'], ['bad', 'اللي غلطت فيها'], ['ok', 'اللي جبتها صح']])}
       ${seg('t', [['all', 'كل الأنواع', QS.length]].concat(TY.map(([v, t]) => [v, t, QS.filter(q => q.t === v).length])))}
       ${seg('src', [['all', 'كل المصادر', QS.length], ['doc', 'أسئلة السلايدات', QS.filter(q => q.src === 'doc').length], ['ai', 'مولّدة بنفس النمط', QS.filter(q => q.src === 'ai').length]])}</div>`;
-    const short = l => (l.doc === 'Y' ? 'يونس ' : 'الخلية ') + String(l.n).replace(/\s*&\s*/, '&');
+    const short = l => 'المحاضرة ' + String(l.n).replace(/\s*&\s*/, '&');
     h += `<nav class="bjump" id="bj"><span class="bj-t">روح لمحاضرة</span>${LECS.map(l => `<a href="#${l.id}" data-j="${l.id}" class="${l.doc === 'Y' ? 'y' : ''}" dir="rtl">${short(l)}</a>`).join('')}</nav>`;
     h += `<p class="bcount" id="bn"></p><div class="bempty hide" id="be">مفيش أسئلة بالاختيار ده. غيّر الفلتر من فوق.</div>`;
     DOCS.forEach(([d, ar, en]) => {
