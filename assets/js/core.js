@@ -17,12 +17,25 @@
   S.got = S.got || {}; S.qa = S.qa || {};
   const save = () => { try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} };
   window.ST = { S, save };
-  // "got it" buttons
-  document.querySelectorAll('[data-got]').forEach(b => {
-    const k = b.dataset.got;
-    const set = () => { const y = !!S.got[k]; b.classList.toggle('y', y); b.textContent = y ? 'فهمته' : 'فهمت الكارت ده'; document.querySelectorAll(`[data-rm="${k}"]`).forEach(r => r.classList.toggle('y', y)); };
-    set();
-    b.addEventListener('click', () => { S.got[k] = !S.got[k]; save(); set(); prog(); });
+  // cards: one open at a time; "got it" closes this one and opens the next
+  const CC = [...document.querySelectorAll('.cc')];
+  const openC = (c, scroll) => { CC.forEach(x => { const y = x === c; x.classList.toggle('open', y); x.querySelector('.sc-h').setAttribute('aria-expanded', y); }); if (window.MOUNT) MOUNT(); if (c && scroll) c.scrollIntoView({ block: 'start' }); };
+  const paintC = () => { let n = 0; CC.forEach(c => { const y = !!S.got[c.querySelector('[data-got]').dataset.got]; c.classList.toggle('dn', y); if (y) n++; }); const e = document.getElementById('lcount'); if (e) e.textContent = n === CC.length ? 'خلصت كل كروت المحاضرة' : 'فهمت ' + n + ' من ' + CC.length + ' كروت'; };
+  CC.forEach((c, i) => {
+    c.querySelector('.sc-h').addEventListener('click', () => { const was = c.classList.contains('open'); openC(was ? null : c, !was); });
+    c.querySelector('.nextc').addEventListener('click', e => { S.got[e.currentTarget.dataset.got] = true; S.last = [location.pathname.split('/').pop(), Math.min(i + 2, CC.length)]; save(); paintC(); prog(); const n = CC[i + 1]; openC(n || null, true); if (!n) { const q = document.querySelector('.qcta'); if (q) q.scrollIntoView({ block: 'center' }); } });
+  });
+  const toHash = () => { const c = location.hash && document.getElementById(location.hash.slice(1)); if (c && c.classList.contains('cc')) openC(c, true); };
+  if (CC.length) { window.addEventListener('hashchange', toHash); window.addEventListener('load', toHash); paintC(); }
+  // the lab: what was tried, and the door on the home page
+  let LT = {}; try { LT = JSON.parse(localStorage.getItem('mp-lab') || '{}'); } catch (e) {}
+  document.addEventListener('pointerdown', e => { const d = e.target.closest('.lab[data-lab]'); if (d && !LT[d.dataset.lab]) { LT[d.dataset.lab] = 1; try { localStorage.setItem('mp-lab', JSON.stringify(LT)); } catch (x) {} } });
+  document.querySelectorAll('.th').forEach(a => a.classList.toggle('dn', !!LT[a.dataset.k]));
+  document.addEventListener('DOMContentLoaded', () => {
+    const dr = document.getElementById('door'); if (!dr || !window.LB) return; const all = LB, fresh = all.filter(x => !LT[x[0]]), seq = fresh.concat(all.filter(x => LT[x[0]])), m = seq[0], a = dr.querySelector('.dr');
+    a.href = 'lab-' + m[0] + '.html'; a.querySelector('img').src = 'assets/img/lab/' + m[0] + '.webp'; a.querySelector('b').innerHTML = m[2]; a.querySelector('small').innerHTML = 'المعمل · المحاضرة <bdi dir="ltr">' + m[3] + '</bdi>';
+    dr.querySelector('.d3').innerHTML = seq.slice(1, 4).map(x => `<a href="lab-${x[0]}.html"><img src="assets/img/lab/${x[0]}.webp" alt="" width="720" height="540"><span>${x[2]}</span></a>`).join('');
+    const t = all.length - fresh.length; if (t) document.getElementById('dn').textContent = t === all.length ? 'جربت كل التجارب' : 'جربت ' + t + ' من ' + all.length;
   });
   function prog() {
     document.querySelectorAll('[data-lprog]').forEach(el => {
@@ -33,11 +46,6 @@
     });
   }
   window.ST.prog = prog;
-  // deep explanation: per card, plus one switch for the whole lecture (remembered)
-  const dk = 'deepAll'; let dAll = false; try { dAll = localStorage.getItem(dk) === '1'; } catch (e) {}
-  const setAll = v => { dAll = v; document.querySelectorAll('.deep').forEach(x => x.classList.toggle('open', v)); const b = document.getElementById('deepAll'); if (b) b.textContent = v ? 'اقفل الشرح الأعمق (خلاصة بس)' : 'افتح الشرح الأعمق في كل الكروت'; try { localStorage.setItem(dk, v ? '1' : '0'); } catch (e) {} };
-  document.addEventListener('DOMContentLoaded', () => { if (document.querySelector('.deep')) setAll(dAll); });
-  document.addEventListener('click', e => { const b = e.target.closest('.deep-b'); if (b) b.parentNode.classList.toggle('open'); if (e.target.closest('#deepAll')) setAll(!dAll); });
   document.addEventListener('click', e => { const c = e.target.closest('.ck'); if (c) c.classList.toggle('on'); });
   prog();
 })();
